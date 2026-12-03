@@ -1,0 +1,38 @@
+# shortlink: API (api) + PostgreSQL (store) + Redis (cache). The API waits until both report healthy.
+x-pg: &pg
+  PG_DB: shortlink
+  PG_USER: shortlink
+  PG_PASSWORD: ${PG_PASSWORD:-local-only}
+
+services:
+  api:
+    build: ./app
+    ports: ["5000:5000"]
+    environment:
+      <<: *pg
+      PG_HOST: store
+      REDIS_HOST: cache
+      LINKS_PER_WINDOW: ${LINKS_PER_WINDOW:-10}
+      WINDOW_SECONDS: ${WINDOW_SECONDS:-60}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:5000}
+    depends_on:
+      store: {condition: service_healthy}
+      cache: {condition: service_healthy}
+
+  store:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shortlink
+      POSTGRES_USER: shortlink
+      POSTGRES_PASSWORD: ${PG_PASSWORD:-local-only}
+    volumes:
+      - links:/var/lib/postgresql/data
+      - ./app/init.sql:/docker-entrypoint-initdb.d/10-links.sql:ro
+    healthcheck: {test: ["CMD", "pg_isready", "-U", "shortlink", "-d", "shortlink"], interval: 3s, retries: 20}
+
+  cache:
+    image: redis:7-alpine
+    healthcheck: {test: ["CMD", "redis-cli", "ping"], interval: 3s, retries: 20}
+
+volumes:
+  links:

@@ -1,0 +1,16 @@
+# e2e run 2026-12-03 01:14 CST, Docker 26.1.5+dfsg1, default bridge network
+ok 1  healthz: postgres and redis up
+     made: {"code":"1","link":"http://localhost:5000/1","target":"https://en.wikipedia.org/wiki/Base62"}
+ok 2  POST /links gave code 1
+ok 3  GET /1 redirects (302) to the target
+ok 4  first follow came from the cache (warmed when made)
+ok 5  still redirects with the cache emptied
+ok 6  that follow was a cache miss answered by postgres
+ok 7  the miss put the link back in the cache
+ok 8  GET /links/1 counts 2 clicks
+ok 9  unknown code is 404
+ok 10  malformed code is 404
+ok 11  non-http target is 400
+ok 12  sliding-window limit: 10 made, then 3 refused with 429
+ok 13  a refused request is told to retry after 60s
+ALL 13 CHECKS PASSED

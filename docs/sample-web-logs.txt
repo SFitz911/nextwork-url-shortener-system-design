@@ -1,0 +1,13 @@
+# api container log excerpt (container clock is UTC)
+INFO 172.31.0.1 - - [03/Dec/2026 07:14:48] "GET /healthz HTTP/1.1" 200 -
+INFO 172.31.0.1 - - [03/Dec/2026 07:14:48] "GET /healthz HTTP/1.1" 200 -
+INFO 172.31.0.1 - - [03/Dec/2026 07:14:49] "POST /links HTTP/1.1" 201 -
+INFO cache hit 1
+INFO cache miss 1, asking postgres
+INFO cache hit 1
+INFO 172.31.0.1 - - [03/Dec/2026 07:14:50] "GET /links/1 HTTP/1.1" 200 -
+INFO cache miss zzzzzzz, asking postgres
+INFO 172.31.0.1 - - [03/Dec/2026 07:14:50] "GET /zzzzzzz HTTP/1.1" 404 -
+INFO 172.31.0.1 - - [03/Dec/2026 07:14:50] "GET /not-a-code! HTTP/1.1" 404 -
+INFO 172.31.0.1 - - [03/Dec/2026 07:14:50] "POST /links HTTP/1.1" 400 -
+INFO 172.31.0.1 - - [03/Dec/2026 07:14:50] "POST /links HTTP/1.1" 201 -

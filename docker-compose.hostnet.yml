@@ -1,0 +1,10 @@
+# For machines whose firewall stops containers talking over the Docker bridge: every service uses the host's network
+# and they reach each other on 127.0.0.1.
+#   docker compose -f docker-compose.yml -f docker-compose.hostnet.yml up --build -d
+services:
+  api:
+    network_mode: host
+    ports: !reset []
+    environment: {PG_HOST: 127.0.0.1, REDIS_HOST: 127.0.0.1}
+  store: {network_mode: host}
+  cache: {network_mode: host}
